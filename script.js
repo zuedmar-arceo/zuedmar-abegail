@@ -401,6 +401,18 @@
     const ps = Array.from({ length: n }, () => mk(false));
     (function loop() {
       cx.clearRect(0, 0, cv.width, cv.height);
+      /* keep petals off the gift QR codes so they scan cleanly: clip out each QR's area (plus margin) */
+      cx.save();
+      const qrs = document.querySelectorAll("#giftQrs img");
+      if (qrs.length) {
+        cx.beginPath();
+        cx.rect(0, 0, cv.width, cv.height);
+        qrs.forEach((im) => {
+          const b = im.getBoundingClientRect();
+          if (b.bottom > 0 && b.top < cv.height) cx.rect(b.left - 10, b.top - 10, b.width + 20, b.height + 20);
+        });
+        cx.clip("evenodd");
+      }
       ps.forEach((p, i) => {
         p.y += p.vy; p.x += p.vx + Math.sin(p.a) * 0.6; p.a += p.va;
         if (p.y > cv.height + 20) ps[i] = mk(true);
@@ -408,6 +420,7 @@
         cx.fillStyle = p.c; cx.beginPath();
         cx.ellipse(0, 0, p.r, p.r * 0.55, 0, 0, 6.28); cx.fill(); cx.restore();
       });
+      cx.restore();
       requestAnimationFrame(loop);
     })();
   }
